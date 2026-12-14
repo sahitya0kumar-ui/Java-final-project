@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent Daily Schedule Optimizer</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand">Daily Planner</div>
+  <nav id="nav">
+    <button data-view="dashboard" class="active">▦ Dashboard</button>
+    <button data-view="tasks">☰ My Tasks</button>
+    <button data-view="schedule">◷ Daily Schedule</button>
+    <button data-view="reports">▤ Reports</button>
+    <button data-view="settings">⚙ Settings</button>
+  </nav>
+</aside>
+
+<main>
+  <header class="top"><h1 id="title">Dashboard</h1><button class="btn" onclick="openTaskForm()">+ Quick Add Task</button></header>
+
+  <section id="view-dashboard" class="view">
+    <div class="grid4" id="stats"></div>
+    <div class="grid2">
+      <div class="card"><h2>Today's schedule</h2><div id="dash-schedule"></div></div>
+      <div class="card"><h2>Upcoming deadlines</h2><div id="dash-deadlines"></div></div>
+    </div>
+    <div class="card"><h2>Task completion</h2><div id="dash-progress"></div></div>
+  </section>
+
+  <section id="view-tasks" class="view" hidden>
+    <div class="card">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search tasks">
+        <select id="f-priority"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+        <select id="f-status"><option value="">All statuses</option><option value="pending">Pending</option><option value="completed">Completed</option><option value="delayed">Delayed</option></select>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Task</th><th>Duration</th><th>Deadline</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead><tbody id="task-rows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="view-schedule" class="view" hidden>
+    <div class="card">
+      <div class="toolbar">
+        <span class="muted" id="window-label"></span>
+        <button class="btn" onclick="regenerate()">Regenerate schedule</button>
+      </div>
+      <div id="conflicts"></div>
+      <div id="timeline"></div>
+    </div>
+    <div class="card"><h2>Could not be scheduled</h2><div id="unscheduled"></div></div>
+    <p class="note">This is a simple priority-based method (priority, then earliest deadline, first free slot). It does not guarantee a mathematically optimal schedule.</p>
+  </section>
+
+  <section id="view-reports" class="view" hidden>
+    <div class="grid4" id="report-stats"></div>
+    <div class="grid2">
+      <div class="card"><h2>Priority distribution</h2><div id="priority-bars"></div></div>
+      <div class="card"><h2>Daily completion</h2><div id="completion-bars"></div></div>
+    </div>
+  </section>
+
+  <section id="view-settings" class="view" hidden>
+    <div class="card narrow">
+      <h2>Available hours</h2>
+      <div class="row"><label>Day starts<input type="time" id="set-start"></label><label>Day ends<input type="time" id="set-end"></label></div>
+      <p class="error" id="set-error"></p>
+      <button class="btn" onclick="saveSettings()">Save settings</button>
+      <hr>
+      <h2>Prototype data</h2>
+      <p class="muted">Data is kept in this browser's localStorage only.</p>
+      <button class="btn ghost" onclick="resetData()">Reset to sample tasks</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="task-dialog">
+  <form id="task-form" novalidate>
+    <h2 id="dialog-title">Add task</h2>
+    <label>Title<input id="t-title" maxlength="60"></label><span class="error" id="e-title"></span>
+    <label>Description (optional)<textarea id="t-desc" rows="2"></textarea></label>
+    <div class="row">
+      <label>Duration (minutes)<input id="t-duration" type="number" min="5" max="480"></label>
+      <label>Priority<select id="t-priority"><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+    </div>
+    <span class="error" id="e-duration"></span>
+    <label>Deadline<input id="t-deadline" type="datetime-local"></label><span class="error" id="e-deadline"></span>
+    <label>Status<select id="t-status"><option value="pending">Pending</option><option value="completed">Completed</option><option value="delayed">Delayed</option></select></label>
+    <div class="row end"><button type="button" class="btn ghost" onclick="closeTaskForm()">Cancel</button><button type="submit" class="btn">Save task</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="js/app.js"></script>
+<script src="js/scheduler.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/reports.js"></script>
+<script>init();</script>
+</body>
+</html>
